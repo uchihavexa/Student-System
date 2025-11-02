@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Analyzer — JS Challenge #4</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --card: #121923;
+        --muted: #9fb1c5;
+        --text: #eaf2ff;
+        --accent: #3aa8ff;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --bad: #ef4444;
+        --chip: #1c2733;
+        --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        --radius: 20px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto,
+          "Noto Naskh Arabic UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+        background: radial-gradient(
+            1200px 800px at 80% -10%,
+            #162234 0,
+            transparent 60%
+          ),
+          var(--bg);
+        color: var(--text);
+      }
+      .container {
+        max-width: 1100px;
+        margin: 24px auto 56px;
+        padding: 0 16px;
+      }
+      header {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: 0.2px;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .select,
+      .search {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid #213040;
+        border-radius: 12px;
+        padding: 10px 12px;
+        box-shadow: var(--shadow);
+      }
+      .search {
+        flex: 1 1 220px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 8px 0 16px;
+      }
+      .stat {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.03),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid #203040;
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        box-shadow: var(--shadow);
+      }
+      .stat small {
+        display: block;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .stat b {
+        font-size: 22px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid #223345;
+        border-radius: var(--radius);
+        padding: 16px;
+        box-shadow: var(--shadow);
+        display: grid;
+        gap: 10px;
+      }
+      .name {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.1px;
+      }
+      .meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        background: var(--chip);
+        border: 1px solid #243445;
+        color: var(--muted);
+        padding: 6px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+      }
+      .badge {
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .badge.ok {
+        background: rgba(34, 197, 94, 0.15);
+        color: #7ef1a5;
+        border: 1px solid rgba(34, 197, 94, 0.35);
+      }
+      .badge.warn {
+        background: rgba(245, 158, 11, 0.15);
+        color: #ffd391;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+      .badge.bad {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ff9fa0;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+      }
+      .badge.new {
+        background: rgba(58, 168, 255, 0.15);
+        color: #bfe1ff;
+        border: 1px solid rgba(58, 168, 255, 0.35);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .value {
+        font-weight: 700;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 18px;
+      }
+      code {
+        background: #0c141d;
+        padding: 2px 6px;
+        border-radius: 6px;
+        border: 1px solid #213040;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="title">
+          <h1>🔎 Student Analyzer — تحدي الجافاسكريبت #4</h1>
+          <span class="subtitle"
+            >اعرض بيانات الطلاب داخل كروت + تصنيف + إحصائيات باستخدام الحلقات
+            <code>for...of</code> و<code>while</code>
+            و<code>switch</code>.</span
+          >
+        </div>
+        <div class="toolbar">
+          <input id="search" class="search" placeholder="ابحث بالاسم…" />
+          <select id="filter" class="select" title="تصفية حسب الحالة">
+            <option value="all">الكل</option>
+            <option value="excellent">🏅 Excellent Student</option>
+            <option value="needs">⚠️ Needs Tracking</option>
+            <option value="new">🆕 New Student</option>
+          </select>
+          <select id="sort" class="select" title="ترتيب">
+            <option value="score-desc">الدرجة ↓</option>
+            <option value="score-asc">الدرجة ↑</option>
+            <option value="name">الاسم</option>
+            <option value="absences">الغياب</option>
+          </select>
+        </div>
+        <section class="stats">
+          <div class="stat">
+            <small>عدد الطلاب</small><b id="stat-total">0</b>
+          </div>
+          <div class="stat">
+            <small>📉 عدد الغائبين (اليوم)</small><b id="stat-absent">0</b>
+          </div>
+          <div class="stat">
+            <small>🏆 عدد المتفوقين (score ≥ 90)</small><b id="stat-top">0</b>
+          </div>
+        </section>
+      </header>
+
+      <main class="grid" id="grid"></main>
+
+      <footer></footer>
+    </div>
+
+    <script>
+      // =====================================================================================
+      // 🇪🇬 كومنتات بالمصري — شرح سريع للي بيحصل خطوة بخطوة
+      // =====================================================================================
+      // الفكرة: عندنا Array فيها طلبة. لكل طالب خصائص: الاسم، الدرجة، الغياب، وحاضر/غايب.
+      // هنعرّض كل طالب في كارت، ونحدّد حالته حسب الشروط، ونحسب إحصائيات فوق الصفحة.
+      // هنستخدم أنواع لوب مختلفة (for...of / for...in / while) + switch-case + Template Literals.
+
+      // -------------------------------------------------------------------------------------
+      // 1) الداتا:
+      //    - هنا حاطط داتا تجريبية.
+      //    - لو عايز تجيب من GitHub، بدّل المتغيّر RAW_URL برابط RAW مباشر لملف JSON/JS.
+      //      مثال لراو: https://raw.githubusercontent.com/USERNAME/REPO/BRANCH/path/to/file.json
+      //    - الكود فيه try/fetch مع fallback على الداتا المحلية لو اللينك مش شغال.
+      // -------------------------------------------------------------------------------------
+
+      const RAW_URL = null; // حط لينك RAW هنا لو عايز تجيب الداتا من GitHub
+
+      const localStudents = [
+        { id: 1, name: "أحمد سمير", score: 98, absences: 1, present: true },
+        { id: 2, name: "سارة محمد", score: 91, absences: 0, present: true },
+        { id: 3, name: "مروان حازم", score: 77, absences: 4, present: false },
+        { id: 4, name: "ليلى محمود", score: 66, absences: 2, present: true },
+        { id: 5, name: "يوسف حاتم", score: 49, absences: 3, present: true },
+        { id: 6, name: "جنى خالد", score: 85, absences: 1, present: true },
+        { id: 7, name: "سيف عمر", score: 100, absences: 0, present: true },
+        { id: 8, name: "ميسون أحمد", score: 59, absences: 5, present: false },
+        { id: 9, name: "تقى عصام", score: 73, absences: 2, present: true },
+        { id: 10, name: "كريم سامي", score: 92, absences: 0, present: true },
+        { id: 11, name: "ملك ماجد", score: 64, absences: 0, present: true },
+        { id: 12, name: "آدم خالد", score: 88, absences: 3, present: true },
+      ];
+
+      // هنستخدم المتغيّر ده كـ state داخلي
+      let students = [...localStudents];
+
+      async function loadStudents() {
+        // لو في RAW_URL صحيح، جرّب تجيب منه
+        if (typeof RAW_URL === "string" && RAW_URL.startsWith("http")) {
+          try {
+            const res = await fetch(RAW_URL);
+            if (!res.ok) throw new Error("Fetch failed");
+            const data = await res.json();
+            // لو الملف عبارة عن { students: [...] } أو Array على طول — هنظبطه
+            students = Array.isArray(data)
+              ? data
+              : Array.isArray(data.students)
+              ? data.students
+              : localStudents;
+          } catch (e) {
+            console.warn("Fallback to local data →", e.message);
+            students = [...localStudents];
+          }
+        }
+        render(students);
+      }
+
+      // -------------------------------------------------------------------------------------
+      // 2) دوال المنطق: تحويل الدرجة لحرف + وصف بـ switch + تحديد حالة الطالب
+      // -------------------------------------------------------------------------------------
+      function letterFromScore(score) {
+        // تقسيم بيوصّلنا لـ A+/A/A-/B+/B/C+/C
+        if (score >= 97) return "A+";
+        if (score >= 90) return "A";
+        if (score >= 85) return "A-";
+        if (score >= 80) return "B+";
+        if (score >= 70) return "B";
+        if (score >= 60) return "C+";
+        return "C";
+      }
+
+      function ratingText(letter) {
+        // هنا بقى الـ switch-case المطلوب في التمرين
+        switch (letter) {
+          case "A":
+            return "🥇 ممتاز";
+          case "A+":
+            return "🎉 ممتاز جدًا جدًا";
+          case "A-":
+            return "🥈 جيد جدًا";
+          case "B+":
+            return "👍 جيد";
+          case "B":
+            return "🙂 مقبول";
+          case "C+":
+            return "⚠️ تحت المتوسط";
+          case "C":
+            return "❌ ضعيف";
+          default:
+            return "📚 غير مصنف";
+        }
+      }
+
+      function statusBadge(st) {
+        // شروط التحدي بالحرف
+        if (st.present && st.score >= 90) {
+          return { cls: "ok", text: "🏅 Excellent Student" };
+        } else if (st.absences > 3 || st.score < 50) {
+          return { cls: "bad", text: "⚠️ Needs Tracking" };
+        } else {
+          return { cls: "new", text: "🆕 New Student" };
+        }
+      }
+
+      // -------------------------------------------------------------------------------------
+      // 3) إحصائيات بـ while-loop: كم غايب النهارده + كام متفوّق (≥ 90)
+      // -------------------------------------------------------------------------------------
+      function computeStats(list) {
+        let i = 0;
+        let absentToday = 0; // present === false
+        let topScorers = 0; // score ≥ 90
+        while (i < list.length) {
+          const s = list[i];
+          if (!s.present) absentToday++;
+          if (s.score >= 90) topScorers++;
+          i++;
+        }
+        return { total: list.length, absentToday, topScorers };
+      }
+
+      // -------------------------------------------------------------------------------------
+      // 4) العرض: for...of + Template Literals + شوية for...in للمعلومات الجانبية
+      // -------------------------------------------------------------------------------------
+      const grid = document.getElementById("grid");
+      const statTotal = document.getElementById("stat-total");
+      const statAbsent = document.getElementById("stat-absent");
+      const statTop = document.getElementById("stat-top");
+
+      function render(list) {
+        // ترتيب حسب اختيار المستخدم
+        const sortBy = document.getElementById("sort").value;
+        const copy = [...list];
+        if (sortBy === "score-desc") copy.sort((a, b) => b.score - a.score);
+        else if (sortBy === "score-asc") copy.sort((a, b) => a.score - b.score);
+        else if (sortBy === "name")
+          copy.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+        else if (sortBy === "absences")
+          copy.sort((a, b) => b.absences - a.absences);
+
+        grid.innerHTML = "";
+        for (const st of copy) {
+          // ← for...of
+          const letter = letterFromScore(st.score);
+          const rating = ratingText(letter);
+          const badge = statusBadge(st);
+
+          // استخدام for...in ع السريع عشان نكوّن شرايح meta
+          const meta = [];
+          for (const key in st) {
+            // ← for...in
+            if (["id", "name", "score", "absences", "present"].includes(key)) {
+              const pretty =
+                key === "present" ? (st[key] ? "حاضر" : "غايب") : st[key];
+              if (key !== "name")
+                meta.push(`<span class="chip">${key}: ${pretty}</span>`);
+            }
+          }
+
+          // Template Literal لكارت شيك
+          const card = `
+            <article class="card">
+              <div class="row">
+                <div class="name">${st.name}</div>
+                <span class="badge ${badge.cls}">${badge.text}</span>
+              </div>
+              <div class="row">
+                <div><span class="label">الدرجة:</span> <span class="value">${
+                  st.score
+                }</span></div>
+                <div><span class="label">التقدير:</span> <span class="value">${letter}</span> · ${rating}</div>
+              </div>
+              <div class="meta">${meta.join("")}</div>
+            </article>`;
+
+          grid.insertAdjacentHTML("beforeend", card);
+        }
+
+        const s = computeStats(list); // while-loop بالداخل
+        statTotal.textContent = s.total;
+        statAbsent.textContent = s.absentToday;
+        statTop.textContent = s.topScorers;
+      }
+
+      // -------------------------------------------------------------------------------------
+      // 5) بحث + تصفية + ترتيب
+      // -------------------------------------------------------------------------------------
+      const searchInput = document.getElementById("search");
+      const filterSel = document.getElementById("filter");
+      const sortSel = document.getElementById("sort");
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const f = filterSel.value;
+
+        const filtered = students.filter((st) => {
+          const nameOK = st.name.toLowerCase().includes(q);
+          if (!nameOK) return false;
+          const status = statusBadge(st).text;
+          if (f === "excellent") return status.includes("Excellent");
+          if (f === "needs") return status.includes("Needs");
+          if (f === "new") return status.includes("New");
+          return true; // all
+        });
+
+        render(filtered);
+      }
+
+      [searchInput, filterSel].forEach((el) =>
+        el.addEventListener("input", applyFilters)
+      );
+      sortSel.addEventListener("change", applyFilters);
+
+      // -------------------------------------------------------------------------------------
+      // 6) تشغيل أولي: هنحمّل الداتا (GitHub لو موجودة) وبعدين نرندر
+      // -------------------------------------------------------------------------------------
+      loadStudents();
+    </script>
+  </body>
+</html>
